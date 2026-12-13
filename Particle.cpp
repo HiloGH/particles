@@ -1,9 +1,96 @@
 #include "Particle.h"
+#include <cmath>
+#include <cstdlib>
 
+Particle::Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosition)
+    : m_A(2, numPoints)
+{
+    m_ttl = TTL;
+    m_numPoints = numPoints;
+
+    m_radiansPerSec = ((float)rand() / RAND_MAX) * PI;
+
+    m_cartesianPlane.setCenter(0, 0);
+    m_cartesianPlane.setSize(target.getSize().x, (-1.0) * target.getSize().y)
+
+        m_centerCoordinate = target.mapPixelToCoords(mouseClickPosition, m_cartesianPlane);
+
+    m_vx = 100.0 + ((float)rand() / RAND_MAX) * (500.0 - 100.0);
+    if (rand() % 2 != 0)
+    {
+        m_vx *= -1.0;
+    }
+    m_vy = 100.0 + ((float)rand() / RAND_MAX) * (500.0 - 100.0);
+
+    m_color1 = Color::White;
+    m_color2 = Color(rand() % 256), rand() % 256), rand() % 256));
+
+    float theta = ((float)rand() / RAND_MAX) * (PI / 2.0);
+    float dTheta = (2.0 * PI) / (numPoints - 1);
+
+    for (int j = 0; j < numPoints; j++)
+    {
+        float r = 20.0 + ((float)rand() / RAND_MAX) * (80.0 - 20.0);
+        float dx = r * cos(theta);
+        float dy = r * sin(theta);
+
+        m_A(0, j) = m_centerCoordinate.x + dx;
+        m_A(1, j) = m_centerCoordinate.y + dy;
+
+        theta += dTheta;
+    }
+}
+
+
+void Particle::draw(RenderTarget& target, RenderStates states) const {
+    VertexArray lines(TriangleFan, numPoints + 1);
+    Vector2f center = target.mapCoordsToPixel(m_centerCoordinate, m_cartesianPlane);
+    lines[0].position = m_center;
+    lines[0].color = m_color;
+    for (int j = 1; j <= m_numPoints; j++) {
+        lines[j].position = target.mapCoordsToPixel(lines[j - 1], m_cartesianPlane);
+        //"Assign lines[j].position with the coordinate from column j - 1 in m_A, mapped from Cartesian to pixel coordinates using target.mapCoordsToPixel"
+        lines[j].color = m_Color2;
+    }
+    target.draw(lines);
+}
+
+void Particle::update(float dt) {
+    m_ttl -= dt;
+    rotate(dt * m_radiansPerSec);
+    scale(SCALE);
+    float dx = m_vx * dt;
+    m_vy -= G * dt;
+    float dy = m_vy * dt;
+    translate(dx, dy);
+}
+
+void Particle::translate(double xShift, double yShift) {
+    TranslationMatrix T(xShift, yShift);
+    m_A = T + m_A;
+    m_centerCoordinate.x += xShift;
+    m_centerCoordinate.y += yShift;
+}
+
+void Particle::rotate(double theta) {
+    Vector2f temp = m_centerCoordinate;
+    translate(-m_centerCoordinate.x, -m_centerCoordinate.y);
+    RotationMatrix R(theta);
+    m_A = R * m_A;
+    translate(temp.x, temp.y);
+}
+
+void Particle::scale(double c) {
+    Vector2f temp = m_centerCoordinate;
+    translate(-m_centerCoordinate.x, -m_centerCoordinate.y);
+    ScalingMatrix S(c);
+    m_A = S * m_A;
+    translate(temp.x, temp.y);
+}
 
 bool Particle::almostEqual(double a, double b, double eps)
 {
-	return fabs(a - b) < eps;
+    return fabs(a - b) < eps;
 }
 
 void Particle::unitTests()
@@ -60,7 +147,7 @@ void Particle::unitTests()
         cout << "Failed." << endl;
     }
 
-    
+
     cout << "Testing Particles..." << endl;
     cout << "Testing Particle mapping to Cartesian origin..." << endl;
     if (m_centerCoordinate.x != 0 || m_centerCoordinate.y != 0)
@@ -102,7 +189,7 @@ void Particle::unitTests()
     bool scalePassed = true;
     for (int j = 0; j < initialCoords.getCols(); j++)
     {
-        if (!almostEqual(m_A(0, j), 0.5 * initialCoords(0,j)) || !almostEqual(m_A(1, j), 0.5 * initialCoords(1, j)))
+        if (!almostEqual(m_A(0, j), 0.5 * initialCoords(0, j)) || !almostEqual(m_A(1, j), 0.5 * initialCoords(1, j)))
         {
             cout << "Failed mapping: ";
             cout << "(" << initialCoords(0, j) << ", " << initialCoords(1, j) << ") ==> (" << m_A(0, j) << ", " << m_A(1, j) << ")" << endl;
