@@ -43,13 +43,13 @@ Particle::Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosit
 
 
 void Particle::draw(RenderTarget& target, RenderStates states) const {
-    VertexArray lines(TriangleFan, numPoints + 1);
-    Vector2f center = target.mapCoordsToPixel(m_centerCoordinate, m_cartesianPlane);
+    VertexArray lines(TriangleFan, m_numPoints + 1);
+    Vector2f center = Vector2f(target.mapCoordsToPixel(m_centerCoordinate, m_cartesianPlane));
     lines[0].position = center;
     lines[0].color = m_color1;
     for (int j = 1; j <= m_numPoints; j++) {
-        vector2f temp = (m_A(0, j - 1), m_A(1, j - 1))
-            lines[j].position = target.mapCoordsToPixel(temp, m_cartesianPlane);
+        Vector2f temp(m_A(0, j - 1), m_A(1, j - 1));
+        lines[j].position = Vector2f(target.mapCoordsToPixel(temp, m_cartesianPlane));
         //"Assign lines[j].position with the coordinate from column j - 1 in m_A, mapped from Cartesian to pixel coordinates using target.mapCoordsToPixel"
         lines[j].color = m_color2;
     }
