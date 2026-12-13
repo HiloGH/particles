@@ -20,7 +20,7 @@ Particle::Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosit
     {
         m_vx *= -1.0;
     }
-    m_vy = 100.0 + ((float)rand() / RAND_MAX) * (500.0 - 100.0);
+    m_vy = -100.0 + ((float)rand() / RAND_MAX) * (500.0 + 100.0);
 
     m_color1 = Color::White;
     m_color2 = Color(rand() % 256, rand() % 256, rand() % 256);
