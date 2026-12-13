@@ -8,12 +8,12 @@ Particle::Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosit
     m_ttl = TTL;
     m_numPoints = numPoints;
 
-    m_radiansPerSec = ((float)rand() / RAND_MAX) * PI;
+    m_radiansPerSec = ((float)rand() / RAND_MAX) * M_PI;
 
     m_cartesianPlane.setCenter(0, 0);
-    m_cartesianPlane.setSize(target.getSize().x, (-1.0) * target.getSize().y)
+    m_cartesianPlane.setSize(target.getSize().x, (-1.0) * target.getSize().y);
 
-        m_centerCoordinate = target.mapPixelToCoords(mouseClickPosition, m_cartesianPlane);
+    m_centerCoordinate = target.mapPixelToCoords(mouseClickPosition, m_cartesianPlane);
 
     m_vx = 100.0 + ((float)rand() / RAND_MAX) * (500.0 - 100.0);
     if (rand() % 2 != 0)
@@ -23,10 +23,10 @@ Particle::Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosit
     m_vy = 100.0 + ((float)rand() / RAND_MAX) * (500.0 - 100.0);
 
     m_color1 = Color::White;
-    m_color2 = Color(rand() % 256), rand() % 256), rand() % 256));
+    m_color2 = Color(rand() % 256, rand() % 256, rand() % 256);
 
-    float theta = ((float)rand() / RAND_MAX) * (PI / 2.0);
-    float dTheta = (2.0 * PI) / (numPoints - 1);
+    float theta = ((float)rand() / RAND_MAX) * (M_PI / 2.0);
+    float dTheta = (2.0 * M_PI) / (numPoints - 1);
 
     for (int j = 0; j < numPoints; j++)
     {
@@ -45,12 +45,13 @@ Particle::Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosit
 void Particle::draw(RenderTarget& target, RenderStates states) const {
     VertexArray lines(TriangleFan, numPoints + 1);
     Vector2f center = target.mapCoordsToPixel(m_centerCoordinate, m_cartesianPlane);
-    lines[0].position = m_center;
-    lines[0].color = m_color;
+    lines[0].position = center;
+    lines[0].color = m_color1;
     for (int j = 1; j <= m_numPoints; j++) {
-        lines[j].position = target.mapCoordsToPixel(lines[j - 1], m_cartesianPlane);
+        vector2f temp = (m_A(0, j - 1), m_A(1, j - 1))
+            lines[j].position = target.mapCoordsToPixel(temp, m_cartesianPlane);
         //"Assign lines[j].position with the coordinate from column j - 1 in m_A, mapped from Cartesian to pixel coordinates using target.mapCoordsToPixel"
-        lines[j].color = m_Color2;
+        lines[j].color = m_color2;
     }
     target.draw(lines);
 }
@@ -65,8 +66,9 @@ void Particle::update(float dt) {
     translate(dx, dy);
 }
 
-void Particle::translate(double xShift, double yShift) {
-    TranslationMatrix T(xShift, yShift);
+void Particle::translate(double xShift, double yShift)
+{
+    TranslationMatrix T(xShift, yShift, m_A.getCols());
     m_A = T + m_A;
     m_centerCoordinate.x += xShift;
     m_centerCoordinate.y += yShift;
